@@ -12,8 +12,10 @@ return new class extends Migration {
             $table->foreignId('animal_id')->constrained()->onDelete('cascade');
             $table->date('exit_date');
             $table->string('reason');
-            $table->string('destination')->nullable(); // hanya satu kali
-            $table->text('notes')->nullable();         // hanya satu kali
+            $table->string('destination')->nullable();
+            $table->string('condition')->nullable();
+            $table->integer('jumlah')->default(1);
+            $table->string('documentation')->nullable();
             $table->timestamps();
         });
     }

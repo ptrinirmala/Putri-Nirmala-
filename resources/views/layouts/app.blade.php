@@ -57,19 +57,26 @@
             <a href="{{ route('animal_exits.index') }}" class="text-dark text-decoration-none">Keluar</a>
         </div>
 
-        <!-- Ganti Akun & Logout -->
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('profile.edit') }}" class="text-dark text-decoration-none d-flex align-items-center">
-                <i class="fas fa-user-circle me-1"></i>
-            </a>
+       <!-- Ganti Akun & Logout -->
+<div class="d-flex align-items-center gap-3">
+    <!-- Icon Profile -->
+    <a href="{{ route('profile.edit') }}" class="text-dark text-decoration-none d-flex align-items-center">
+        <i class="fas fa-user-circle me-1"></i>
+    </a>
 
-            <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                @csrf
-                <button type="submit" class="btn btn-link text-dark text-decoration-none d-flex align-items-center p-0 m-0" style="border: none;">
-                    <i class="fas fa-sign-out-alt me-1"></i>
-                </button>
-            </form>
-        </div>
+    <!-- Icon Riwayat -->
+<a href="{{ route('riwayat.index') }}" title="Riwayat" class="text-dark text-decoration-none d-flex align-items-center hover-white-icon">
+    <i class="fas fa-history fa-lg me-1"></i>
+</a>
+    <!-- Logout -->
+    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+        @csrf
+        <button type="submit" class="btn btn-link text-dark text-decoration-none d-flex align-items-center p-0 m-0" style="border: none;">
+            <i class="fas fa-sign-out-alt me-1"></i>
+        </button>
+    </form>
+</div>
+
     </div>
 </nav>
 

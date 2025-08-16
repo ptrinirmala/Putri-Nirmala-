@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-
+ 
 class UserSeeder extends Seeder
 {
     /**
@@ -17,6 +17,7 @@ class UserSeeder extends Seeder
 {
     User::create([
         'name' => 'Admin',
+        'username' => 'admin',
         'email' => 'admin@example.com',
         'password' => Hash::make('password123'),
         'role' => 'admin',

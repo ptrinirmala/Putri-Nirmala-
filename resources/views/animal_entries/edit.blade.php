@@ -4,7 +4,7 @@
 <div class="container">
     <h1>Edit Data Hewan Masuk</h1>
 
-    <form action="{{ route('animal_entries.update', $entry->id) }}" method="POST">
+    <form action="{{ route('animal_entries.update', $entry->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -58,25 +58,23 @@
 
         {{-- Jumlah Ekor --}}
         <div class="mb-3">
-    <label for="jumlah" class="form-label">Jumlah Ekor</label>
-    <input type="number" name="jumlah" id="jumlah"
-        class="form-control @error('jumlah') is-invalid @enderror"
-        value="{{ old('jumlah', $entry->jumlah) }}" min="1" required>
-    @error('jumlah')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-
-        {{-- Catatan --}}
-        <div class="mb-3">
-            <label for="notes" class="form-label">Catatan</label>
-            <textarea name="notes" id="notes"
-                class="form-control @error('notes') is-invalid @enderror"
-                rows="4">{{ old('notes', $entry->notes) }}</textarea>
-            @error('notes')
+            <label for="jumlah" class="form-label">Jumlah Ekor</label>
+            <input type="number" name="jumlah" id="jumlah"
+                class="form-control @error('jumlah') is-invalid @enderror"
+                value="{{ old('jumlah', $entry->jumlah) }}" min="1" required>
+            @error('jumlah')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
 
+        {{-- Foto Hewan --}}
+        <div class="mb-3">
+            <label for="photo" class="form-label">Dokumentasi</label>
+            <input type="file" name="photo" class="form-control">
+            @if($entry->photo)
+                <img src="{{ asset('storage/' . $entry->photo) }}" alt="Foto Hewan" width="120" class="mt-2">
+            @endif
+        </div>
 
         {{-- Tombol Submit --}}
         <button type="submit" class="btn btn-primary">Simpan</button>

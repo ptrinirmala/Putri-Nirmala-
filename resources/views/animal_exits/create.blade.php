@@ -1,27 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
     <h1>Tambah Data Hewan Keluar</h1>
 
-    {{-- Tampilkan error validasi --}}
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form action="{{ route('animal_exits.store') }}" method="POST">
+    <form action="{{ route('animal_exits.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
-        {{-- Hewan --}}
         <div class="mb-3">
-            <label for="animal_id">Hewan</label>
-            <select name="animal_id" class="form-control" required>
+            <label for="animal_id" class="form-label">Hewan</label>
+            <select name="animal_id" id="animal_id" class="form-control" required>
                 <option value="">-- Pilih Hewan --</option>
                 @foreach($animals as $animal)
                     <option value="{{ $animal->id }}" {{ old('animal_id') == $animal->id ? 'selected' : '' }}>
@@ -29,42 +16,50 @@
                     </option>
                 @endforeach
             </select>
+            @error('animal_id')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Tanggal Keluar --}}
         <div class="mb-3">
-            <label for="exit_date">Tanggal Keluar</label>
-            <input type="date" name="exit_date" class="form-control" value="{{ old('exit_date') }}" required>
+            <label for="exit_date" class="form-label">Tanggal Keluar</label>
+            <input type="date" name="exit_date" id="exit_date" class="form-control" value="{{ old('exit_date') }}" required>
+            @error('exit_date')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Tujuan --}}
         <div class="mb-3">
-            <label for="destination">Tujuan</label>
-            <input type="text" name="destination" class="form-control" value="{{ old('destination') }}" required>
+            <label for="destination" class="form-label">Tujuan</label>
+            <input type="text" name="destination" id="destination" class="form-control" value="{{ old('destination') }}" required>
+            @error('destination')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Kondisi --}}
         <div class="mb-3">
-            <label for="condition">Kondisi</label>
+            <label for="condition" class="form-label">Kondisi (Opsional)</label>
             <input type="text" name="condition" id="condition" class="form-control" value="{{ old('condition') }}">
+            @error('condition')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Alasan --}}
-        <div class="mb-3">
-            <label for="reason">Alasan</label>
-            <input type="text" name="reason" class="form-control" value="{{ old('reason') }}" required>
-        </div>
 
-        {{-- Jumlah Ekor --}}
         <div class="mb-3">
             <label for="jumlah" class="form-label">Jumlah Ekor</label>
-            <input type="number" name="jumlah" class="form-control" min="1" value="{{ old('jumlah', 1) }}" required>
+            <input type="number" name="jumlah" id="jumlah" class="form-control" value="{{ old('jumlah') }}" min="1" required>
+            @error('jumlah')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Catatan --}}
         <div class="mb-3">
-            <label for="notes">Catatan</label>
-            <textarea name="notes" class="form-control">{{ old('notes') }}</textarea>
+            <label for="documentation" class="form-label">Dokumentasi (Opsional)</label>
+            <input type="file" name="documentation" id="documentation" class="form-control" accept=".jpg,.jpeg,.png,.pdf">
+            @error('documentation')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
         <button type="submit" class="btn btn-primary">Simpan</button>

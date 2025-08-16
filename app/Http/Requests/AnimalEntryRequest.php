@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
+
 
 class AnimalEntryRequest extends FormRequest
 {
@@ -19,7 +21,7 @@ class AnimalEntryRequest extends FormRequest
             'origin'      => 'required|string|max:255',
             'condition'   => 'required|string|max:255',
             'jumlah'      => 'required|integer|min:1',
-            'notes'       => 'nullable|string',
+            'photo'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ];
     }
 
@@ -31,7 +33,7 @@ class AnimalEntryRequest extends FormRequest
             'entry_date.required'=> 'Tanggal masuk wajib diisi.',
             'origin.required'    => 'Asal wajib diisi.',
             'condition.required' => 'Kondisi wajib diisi.',
-            'jumlah.required'    => 'Jumlah hewan wajib diisi.', // ✅ Pesan validasi
+            'jumlah.required'    => 'Jumlah hewan wajib diisi.',
             'jumlah.integer'     => 'Jumlah harus berupa angka.',
             'jumlah.min'         => 'Jumlah minimal 1 ekor.',
         ];

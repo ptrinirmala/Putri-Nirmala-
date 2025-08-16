@@ -15,7 +15,8 @@
         </div>
     @endif
 
-    <form action="{{ route('animal_entries.store') }}" method="POST">
+    {{-- Form utama --}}
+    <form action="{{ route('animal_entries.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         {{-- Nama Hewan --}}
@@ -55,10 +56,11 @@
             <input type="number" name="jumlah" class="form-control" min="1" value="{{ old('jumlah', 1) }}" required>
         </div>
 
-        {{-- Catatan --}}
+
+        {{-- Foto Hewan --}}
         <div class="mb-3">
-            <label for="notes">Catatan</label>
-            <textarea name="notes" class="form-control">{{ old('notes') }}</textarea>
+            <label for="photo" class="form-label">Dokumentasi</label>
+            <input type="file" name="photo" class="form-control">
         </div>
 
         <button type="submit" class="btn btn-primary">Simpan</button>

@@ -30,7 +30,7 @@ Route::middleware(['auth'])->group(function () {
 // ✅ Halaman yang hanya bisa diakses setelah login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
+    Route::get('/riwayat', [App\Http\Controllers\RiwayatController::class, 'index'])->name('riwayat.index');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('animals', AnimalController::class);
@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('animal_exits', AnimalExitController::class);
     Route::get('/animal_exits/{id}/edit', [AnimalExitController::class, 'edit'])->name('animal_exits.edit');
     Route::put('/animal_exits/{id}', [AnimalExitController::class, 'update'])->name('animal_exits.update');
-    Route::get('/export/animals/pdf', [ExportController::class, 'exportAnimalsPdf'])->name('export.animals.pdf');
+    Route::get('/animals/export/pdf', [AnimalController::class, 'exportPdf'])->name('animals.exportPdf');
     Route::get('/export/entries/pdf', [AnimalEntryController::class, 'exportPdf'])->name('export.entries.pdf');
     // Ekspor PDF Hewan Masuk
     Route::get('/animal_entries/export/pdf', [AnimalEntryController::class, 'exportPdf'])->name('animal_entries.export.pdf');

@@ -6,31 +6,44 @@
 
     <div class="card">
         <div class="card-body">
-            <p><strong>Nama Hewan:</strong> {{ $entry->animal->name }}</p>
-            <p><strong>Tanggal Masuk:</strong> {{ $entry->entry_date }}</p>
-            <p><strong>Asal:</strong> {{ $entry->origin }}</p>
-            <p><strong>Kondisi:</strong> {{ $entry->condition }}</p>
-            <p><strong>Jumlah:</strong> {{ $entry->jumlah }}</p>
-            <p><strong>Catatan:</strong> {{ $entry->notes }}</p>
-            
+            <table class="table table-bordered">
+                <tr>
+                    <th>Hewan</th>
+                    <td>{{ $entry->animal->name }}</td>
+                </tr>
+                <tr>
+                    <th>Tanggal Masuk</th>
+                    <td>{{ \Carbon\Carbon::parse($entry->entry_date)->format('d M Y') }}</td>
+                </tr>
+                <tr>
+                    <th>Asal</th>
+                    <td>{{ $entry->origin }}</td>
+                </tr>
+                <tr>
+                    <th>Kondisi</th>
+                    <td>{{ $entry->condition }}</td>
+                </tr>
+                <tr>
+                    <th>Jumlah</th>
+                    <td>{{ $entry->jumlah }}</td>
+                </tr>
+                <tr>
+                    <th>Dokumentasi</th>
+                    <td class="text-center">
+                        @if($entry->photo)
+                            <img src="{{ asset('storage/' . $entry->photo) }}" 
+                                 alt="Foto Hewan" 
+                                 class="img-fluid rounded"
+                                 style="max-height: 200px;">
+                        @else
+                            <em>Tidak ada foto</em>
+                        @endif
+                    </td>
+                </tr>
+            </table>
         </div>
     </div>
 
     <a href="{{ route('animal_entries.index') }}" class="btn btn-secondary mt-3">Kembali</a>
 </div>
-<h4>Riwayat Aktivitas</h4>
-<ul>
-@forelse($entry->activityLogs as $log)
-    <li>
-        <strong>{{ $log->created_at->format('d M Y H:i') }}</strong> – 
-        {{ $log->activity }}<br>
-        @if($log->notes)
-            <em>{{ $log->notes }}</em>
-        @endif
-    </li>
-@empty
-    <li>Tidak ada riwayat aktivitas.</li>
-@endforelse
-</ul>
-
 @endsection

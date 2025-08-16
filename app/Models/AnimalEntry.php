@@ -15,7 +15,7 @@ class AnimalEntry extends Model
     'origin',
     'jumlah',
     'condition',
-    'notes',
+    'photo',
 ];
 
 
@@ -23,10 +23,7 @@ class AnimalEntry extends Model
     {
         return $this->belongsTo(Animal::class);
     }
-    public function activityLogs()
-    {
-    return $this->morphMany(ActivityLog::class, 'loggable');
-    }
+    
 
 }
 

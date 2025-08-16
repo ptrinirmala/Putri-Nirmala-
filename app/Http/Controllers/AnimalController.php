@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Animal;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf; // Pastikan pakai library ini
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AnimalController extends Controller
 {
@@ -96,10 +96,19 @@ public function history($id)
 
 public function exportPdf()
 {
-    $animals = Animal::all();
+     $animals = Animal::all();
 
-    $pdf = PDF::loadView('animals.export_pdf', compact('animals'));
-    return $pdf->download('data_hewan.pdf');
+    // Aktifkan opsi agar DomPDF bisa render base64 image
+    PDF::setOptions([
+        'isRemoteEnabled' => true,
+        'isHtml5ParserEnabled' => true
+    ]);
+
+    $pdf = PDF::loadView('animals.pdf', compact('animals')) // pastikan view baru animals.pdf
+        ->setPaper('A4', 'landscape');
+
+    return $pdf->download('data-hewan.pdf');
 }
+
 
 }

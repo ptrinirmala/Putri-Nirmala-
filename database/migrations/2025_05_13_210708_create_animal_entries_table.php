@@ -9,6 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+    
 public function up(): void
 {
     Schema::create('animal_entries', function (Blueprint $table) {
@@ -17,8 +18,8 @@ public function up(): void
         $table->date('entry_date');
         $table->string('origin')->nullable();
         $table->string('condition')->nullable();
-        $table->text('notes')->nullable();
         $table->timestamps();
+
     });
 }
 

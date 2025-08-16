@@ -14,8 +14,8 @@ class AnimalExit extends Model
         'exit_date',
         'destination',
         'reason',
+        'documentation',
         'jumlah',
-        'notes',
     ];
 
     public function animal()

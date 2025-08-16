@@ -7,13 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void {
         Schema::table('animal_exits', function (Blueprint $table) {
-            $table->integer('jumlah')->default(1)->after('reason');
+            if (!Schema::hasColumn('animal_exits', 'documentation')) {
+                $table->string('documentation')->nullable()->after('jumlah');
+            }
         });
     }
 
     public function down(): void {
         Schema::table('animal_exits', function (Blueprint $table) {
-            $table->dropColumn('jumlah');
+            $table->dropColumn('documentation');
         });
     }
 };

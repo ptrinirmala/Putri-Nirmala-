@@ -6,87 +6,121 @@ use App\Models\AnimalEntry;
 use App\Models\Animal;
 use App\Http\Requests\AnimalEntryRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
-use App\Models\ActivityLog;
-
 
 class AnimalEntryController extends Controller
 {
-    // Menampilkan form input data hewan masuk
+    // Form input data hewan masuk
     public function create()
     {
-        $animals = Animal::all(); // Ambil semua hewan untuk dropdown
+        $animals = Animal::all();
         return view('animal_entries.create', compact('animals'));
     }
 
-    // Menyimpan data ke database
+    // Simpan data
     public function store(AnimalEntryRequest $request)
-{
-    $entry = AnimalEntry::create($request->validated());
+    {
+        $data = $request->only(['animal_id', 'entry_date']); // hanya ambil kolom yang diperlukan
 
-    // Tambahkan log riwayat
-    ActivityLog::create([
-        'loggable_type' => AnimalEntry::class,
-        'loggable_id' => $entry->id,
-        'activity' => 'Hewan Masuk Dicatat',
-        'notes' => 'Asal: ' . $entry->origin,
-    ]);
+        // Upload foto jika ada
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
+        }
 
-    return redirect()->route('animal_entries.index')->with('success', 'Data masuk berhasil disimpan.');
-}
+        AnimalEntry::create($data);
+        return redirect()->route('animal_entries.index')->with('success', 'Data berhasil ditambahkan');
+    }
 
-
-    // Menghapus data tertentu
+    // Hapus data
     public function destroy(AnimalEntry $animalEntry)
     {
+        // Hapus foto jika ada
+        if ($animalEntry->photo && Storage::disk('public')->exists($animalEntry->photo)) {
+            Storage::disk('public')->delete($animalEntry->photo);
+        }
+
         $animalEntry->delete();
         return redirect()->route('animal_entries.index')->with('success', 'Data masuk dihapus.');
     }
 
-    // Menampilkan detail satu data
+    // Detail data
     public function show($id)
-{
-    $entry = AnimalEntry::with(['animal', 'activityLogs'])->findOrFail($id);
-    return view('animal_entries.show', compact('entry'));
-}
+    {
+        $entry = AnimalEntry::with('animal')->findOrFail($id);
+        return view('animal_entries.show', compact('entry'));
+    }
 
-    // Menampilkan form edit
+    // Form edit
     public function edit($id)
     {
         $entry = AnimalEntry::findOrFail($id);
-        $animals = Animal::all(); // Untuk dropdown pilihan hewan
+        $animals = Animal::all();
         return view('animal_entries.edit', compact('entry', 'animals'));
     }
 
-    // Menampilkan daftar data masuk
+    // Daftar data masuk
     public function index()
     {
-        $entries = AnimalEntry::with('animal')->get(); // Ambil data + relasi hewan
+        $entries = AnimalEntry::with('animal')->get();
         return view('animal_entries.index', compact('entries'));
     }
 
-    public function update(AnimalEntryRequest $request, $id)
-{
-    $entry = AnimalEntry::findOrFail($id);
-    $entry->update($request->validated());
+    // Update data
+    public function update(Request $request, AnimalEntry $animalEntry)
+    {
+        $request->validate([
+            'animal_id' => 'required|exists:animals,id',
+            'entry_date' => 'required|date',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
 
-    // Tambahkan log riwayat
-    ActivityLog::create([
-        'loggable_type' => AnimalEntry::class,
-        'loggable_id' => $entry->id,
-        'activity' => 'Data Hewan Masuk Diperbarui',
-        'notes' => 'Update oleh admin.',
-    ]);
+        $data = $request->only(['animal_id', 'entry_date']);
 
-    return redirect()->route('animal_entries.index')->with('success', 'Data berhasil diperbarui.');
-}
+        // Upload foto baru jika ada
+        if ($request->hasFile('photo')) {
+            if ($animalEntry->photo && Storage::disk('public')->exists($animalEntry->photo)) {
+                Storage::disk('public')->delete($animalEntry->photo);
+            }
+            $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
+        } else {
+            $data['photo'] = $animalEntry->photo;
+        }
 
+        $animalEntry->update($data);
 
+        return redirect()->route('animal_entries.index')->with('success', 'Data berhasil diperbarui.');
+    }
+
+   // Export data hewan masuk ke PDF
 public function exportPdf()
 {
     $entries = AnimalEntry::with('animal')->get();
-    $pdf = PDF::loadView('animal_entries.pdf', compact('entries'));
+
+    // Konversi foto jadi Base64
+    foreach ($entries as $entry) {
+        if ($entry->photo && Storage::disk('public')->exists($entry->photo)) {
+            $filePath = storage_path('app/public/' . $entry->photo);
+            $type = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            $data = file_get_contents($filePath);
+            $entry->photo_base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        } else {
+            $entry->photo_base64 = null;
+        }
+    }
+
+    // Aktifkan opsi agar DomPDF bisa render base64 image
+    PDF::setOptions([
+        'isRemoteEnabled' => true,
+        'isHtml5ParserEnabled' => true
+    ]);
+
+    $pdf = PDF::loadView('animal_entries.pdf', compact('entries'))
+        ->setPaper('A4', 'landscape');
+
     return $pdf->download('data-hewan-masuk.pdf');
 }
+
+
 
 }
