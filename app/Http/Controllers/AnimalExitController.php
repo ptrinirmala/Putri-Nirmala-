@@ -10,12 +10,24 @@ use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
 class AnimalExitController extends Controller
 {
-    // Tampilkan list data hewan keluar
-    public function index()
-    {
-        $exits = AnimalExit::with('animal')->latest()->paginate(10);
-        return view('animal_exits.index', compact('exits'));
-    }
+    
+    // Tampilkan list data hewan keluar// Tampilkan list data hewan keluar
+public function index(Request $request)
+{
+    $search = $request->input('search');
+
+    $exits = AnimalExit::with('animal')
+        ->when($search, function ($query, $search) {
+            $query->whereHas('animal', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            })
+            ->orWhere('destination', 'like', "%{$search}%")   // cari berdasarkan tujuan
+            ->orWhere('description', 'like', "%{$search}%");  // cari di keterangan
+        })
+        ->paginate(10);
+
+    return view('animal_exits.index', compact('exits'));
+}
 
     // Form tambah data hewan keluar
     public function create()
@@ -25,29 +37,43 @@ class AnimalExitController extends Controller
     }
 
     // Simpan data hewan keluar
-    public function store(Request $request)
-    {
-        $request->validate([
-            'animal_id' => 'required|exists:animals,id',
-            'exit_date' => 'required|date',
-            'destination' => 'required|string',
-            'condition' => 'nullable|string',
-            'reason' => 'required|string',
-            'jumlah' => 'required|integer|min:1',
-            'documentation' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-        ]);
+public function store(Request $request)
+{
+    $request->validate([
+        'animal_id' => 'required|exists:animals,id',
+        'exit_date' => 'required|date',
+        'destination' => 'required|string|max:255',
+        'keterangan' => 'nullable|string|max:255',
+        'jumlah' => 'required|integer|min:1',
+        'documentation' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+    ]);
 
-        $data = $request->only(['animal_id', 'exit_date', 'destination', 'condition', 'reason', 'jumlah']);
-
-        // Upload file dokumentasi jika ada
-        if ($request->hasFile('documentation')) {
-            $data['documentation'] = $request->file('documentation')->store('documentations', 'public');
-        }
-
-        AnimalExit::create($data);
-
-        return redirect()->route('animal_exits.index')->with('success', 'Data keluar berhasil ditambahkan.');
+    // Upload dokumentasi kalau ada
+    $path = null;
+    if ($request->hasFile('documentation')) {
+        $path = $request->file('documentation')->store('animal_exits', 'public');
     }
+
+    // Simpan data hewan keluar
+    $exit = new AnimalExit();
+    $exit->animal_id = $request->animal_id;
+    $exit->exit_date = $request->exit_date;
+    $exit->destination = $request->destination;
+    $exit->keterangan = $request->keterangan;
+    $exit->jumlah = $request->jumlah;
+    $exit->documentation = $path;
+    $exit->save();
+
+    // Update stok jumlah hewan di tabel animals
+    $animal = Animal::find($request->animal_id);
+    if ($animal) {
+        // Pastikan tidak minus
+        $animal->jumlah = max(0, $animal->jumlah - $request->jumlah);
+        $animal->save();
+    }
+
+    return redirect()->route('animal_exits.index')->with('success', 'Data hewan keluar berhasil disimpan dan jumlah diperbarui.');
+}
 
     // Tampilkan detail data
     public function show($id)
@@ -64,46 +90,63 @@ class AnimalExitController extends Controller
         return view('animal_exits.edit', compact('exit', 'animals'));
     }
 
-    // Update data
-    public function update(Request $request, AnimalExit $animalExit)
-    {
-        $request->validate([
-            'animal_id' => 'required|exists:animals,id',
-            'exit_date' => 'required|date',
-            'destination' => 'required|string',
-            'condition' => 'nullable|string',
-            'jumlah' => 'required|integer|min:1',
-            'documentation' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-        ]);
+public function update(Request $request, AnimalExit $animalExit)
+{
+    $request->validate([
+        'animal_id' => 'required|exists:animals,id',
+        'exit_date' => 'required|date',
+        'destination' => 'required|string',
+        'keterangan' => 'nullable|string',
+        'jumlah' => 'required|integer|min:1',
+        'documentation' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+    ]);
 
-        $data = $request->only(['animal_id', 'exit_date', 'destination', 'condition',  'jumlah']);
+    $data = $request->only(['animal_id', 'exit_date', 'destination', 'keterangan', 'jumlah']);
 
-        // Upload file dokumentasi baru dan hapus file lama jika ada
-        if ($request->hasFile('documentation')) {
-            if ($animalExit->documentation && Storage::disk('public')->exists($animalExit->documentation)) {
-                Storage::disk('public')->delete($animalExit->documentation);
-            }
-            $data['documentation'] = $request->file('documentation')->store('documentations', 'public');
-        } else {
-            // Kalau tidak upload baru, tetap simpan file lama
-            $data['documentation'] = $animalExit->documentation;
-        }
-
-        $animalExit->update($data);
-
-        return redirect()->route('animal_exits.index')->with('success', 'Data keluar berhasil diperbarui.');
-    }
-
-    // Hapus data beserta file dokumentasi
-    public function destroy(AnimalExit $animalExit)
-    {
+    if ($request->hasFile('documentation')) {
         if ($animalExit->documentation && Storage::disk('public')->exists($animalExit->documentation)) {
             Storage::disk('public')->delete($animalExit->documentation);
         }
-        $animalExit->delete();
-
-        return redirect()->route('animal_exits.index')->with('success', 'Data keluar berhasil dihapus.');
+        $data['documentation'] = $request->file('documentation')->store('documentations', 'public');
+    } else {
+        $data['documentation'] = $animalExit->documentation;
     }
+
+    // Kembalikan jumlah lama
+    $oldAnimal = Animal::findOrFail($animalExit->animal_id);
+    $oldAnimal->jumlah += $animalExit->jumlah;
+    $oldAnimal->save();
+
+    // Update exit data
+    $animalExit->update($data);
+
+    // Kurangi jumlah baru
+    $newAnimal = Animal::findOrFail($request->animal_id);
+    $newAnimal->jumlah = max(0, $newAnimal->jumlah - $request->jumlah);
+    $newAnimal->save();
+
+    return redirect()->route('animal_exits.index')->with('success', 'Data keluar berhasil diperbarui.');
+}
+
+
+    // Hapus data beserta file dokumentasi
+    public function destroy(AnimalExit $animalExit)
+{
+    // Kembalikan stok
+    $animal = Animal::findOrFail($animalExit->animal_id);
+    $animal->jumlah += $animalExit->jumlah;
+    $animal->save();
+
+    // Hapus file dokumentasi jika ada
+    if ($animalExit->documentation && Storage::disk('public')->exists($animalExit->documentation)) {
+        Storage::disk('public')->delete($animalExit->documentation);
+    }
+    
+    $animalExit->delete();
+
+    return redirect()->route('animal_exits.index')->with('success', 'Data keluar berhasil dihapus.');
+}
+
 
    // Export data ke PDF
 public function exportPdf()
@@ -128,8 +171,9 @@ public function exportPdf()
     'isHtml5ParserEnabled' => true
 ]);
 
-    $pdf = PDF::loadView('animal_exits.pdf', compact('exits'))
-        ->setPaper('A4', 'landscape');
+    $pdf = PDF::loadView('animal_exits.pdf', [
+    'entries' => $exits   // ubah key jadi entries
+])->setPaper('A4', 'landscape');
 
     return $pdf->download('data-hewan-keluar.pdf');
 }

@@ -10,11 +10,13 @@
     <label>Spesies:</label><br>
     <input type="text" name="species" value="{{ $animal->species }}"><br>
 
-    <label>Jenis Kelamin:</label><br>
-    <select name="gender">
-        <option value="Jantan" @if($animal->gender == 'Jantan') selected @endif>Jantan</option>
-        <option value="Betina" @if($animal->gender == 'Betina') selected @endif>Betina</option>
-    </select><br>
+<label>Jenis Hewan:</label><br>
+<select name="jenis">
+    <option value="Burung" @if(isset($animal) && $animal->jenis == 'Burung') selected @endif>Burung</option>
+    <option value="Reptil" @if(isset($animal) && $animal->jenis == 'Reptil') selected @endif>Reptil</option>
+    <option value="Mamalia" @if(isset($animal) && $animal->jenis == 'Mamalia') selected @endif>Mamalia</option>
+</select><br>
+
 
     <label>Foto:</label><br>
     <input type="file" name="photo"><br>

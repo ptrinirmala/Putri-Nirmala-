@@ -2,41 +2,53 @@
 
 @section('content')
 <div class="container">
-    <h3>Ganti Username & Password</h3>
+    <h1 class="mb-4">Ganti Akun</h1>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+    {{-- Pesan sukses --}}
+    @if(session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Error validasi --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <form action="{{ route('profile.update') }}" method="POST">
         @csrf
+        @method('PUT')
+
 
         <div class="mb-3">
-            <label for="username">Username</label>
-            <input type="text" name="username" id="username" class="form-control" required value="{{ old('username', $user->username) }}">
-            @error('username') <div class="text-danger">{{ $message }}</div> @enderror
+            <label for="username" class="form-label">Username</label>
+            <input type="text" name="username" id="username" class="form-control"
+                   value="{{ old('username', $user->username) }}" required>
         </div>
 
         <div class="mb-3">
-            <label for="name">Nama Lengkap</label>
-            <input type="text" name="name" id="name" class="form-control" required value="{{ old('name', $user->name) }}">
-            @error('name') <div class="text-danger">{{ $message }}</div> @enderror
+            <label for="email" class="form-label">Alamat Email</label>
+            <input type="email" name="email" id="email" class="form-control"
+                   value="{{ old('email', $user->email) }}" required>
         </div>
 
-        <div class="mb-3">
-            <label for="email">Alamat Email</label>
-            <input type="email" name="email" id="email" class="form-control" required value="{{ old('email', $user->email) }}">
-            @error('email') <div class="text-danger">{{ $message }}</div> @enderror
-        </div>
+        <hr>
 
         <div class="mb-3">
-            <label for="password">Password Baru (kosongkan jika tidak diubah)</label>
+            <label for="password" class="form-label">Password Baru (opsional)</label>
             <input type="password" name="password" id="password" class="form-control">
-            @error('password') <div class="text-danger">{{ $message }}</div> @enderror
+            <small class="text-muted">Kosongkan jika tidak ingin mengganti password.</small>
         </div>
 
         <div class="mb-3">
-            <label for="password_confirmation">Konfirmasi Password Baru</label>
+            <label for="password_confirmation" class="form-label">Konfirmasi Password Baru</label>
             <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
         </div>
 

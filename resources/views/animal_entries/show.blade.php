@@ -20,8 +20,8 @@
                     <td>{{ $entry->origin }}</td>
                 </tr>
                 <tr>
-                    <th>Kondisi</th>
-                    <td>{{ $entry->condition }}</td>
+                    <th>Keterangan</th>
+                    <td>{{ $entry->keterangan}}</td>
                 </tr>
                 <tr>
                     <th>Jumlah</th>

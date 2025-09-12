@@ -30,7 +30,7 @@
                 <th>Nama Hewan</th>
                 <th>Tanggal Masuk</th>
                 <th>Asal</th>
-                <th>Kondisi</th>
+                <th>Keterangan</th>
                 <th>Jumlah</th>
                 <th>Dokumentasi</th>
             </tr>
@@ -41,18 +41,17 @@
                     <td>{{ $entry->animal->name }}</td>
                     <td>{{ $entry->entry_date }}</td>
                     <td>{{ $entry->origin }}</td>
-                    <td>{{ $entry->condition }}</td>
+                    <td>{{ $entry->keterangan }}</td>
                     <td>{{ $entry->jumlah }}</td>
                     <td>
-                        @if($entries && count($entries) > 0)
-    @foreach($entries as $entry)
-        <p>{{ $entry->animal->name }}</p>
-    @endforeach
-@else
-    <p>Tidak ada data</p>
-@endif
+    @if($entry->photo)
+        <img src="file://{{ public_path('storage/' . $entry->photo) }}" width="80">
 
-                    </td>
+    @else
+        Tidak ada foto
+    @endif
+</td>
+
                 </tr>
             @endforeach
         </tbody>

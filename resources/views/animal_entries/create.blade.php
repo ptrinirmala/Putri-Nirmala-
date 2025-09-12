@@ -46,9 +46,12 @@
 
         {{-- Kondisi --}}
         <div class="mb-3">
-            <label for="condition">Kondisi</label>
-            <input type="text" name="condition" class="form-control" value="{{ old('condition') }}">
-        </div>
+    <label for="keterangan" class="form-label">Keterangan</label>
+    <input type="text" name="keterangan" id="keterangan"
+           class="form-control"
+           value="{{ old('keterangan', $entry->keterangan ?? '') }}">
+</div>
+
 
         {{-- Jumlah Ekor --}}
         <div class="mb-3">

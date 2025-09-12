@@ -15,7 +15,7 @@ return new class extends Migration
         $table->id();
         $table->string('name');
         $table->string('species');
-        $table->string('gender');
+        $table->string('jenis');
         $table->string('photo')->nullable();
         $table->timestamps();
     });

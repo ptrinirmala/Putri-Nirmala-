@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->date('exit_date');
             $table->string('reason');
             $table->string('destination')->nullable();
-            $table->string('condition')->nullable();
+            $table->string('keterangan')->nullable();
             $table->integer('jumlah')->default(1);
             $table->string('documentation')->nullable();
             $table->timestamps();

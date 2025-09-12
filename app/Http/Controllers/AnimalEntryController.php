@@ -20,17 +20,19 @@ class AnimalEntryController extends Controller
 
     // Simpan data
     public function store(AnimalEntryRequest $request)
-    {
-        $data = $request->only(['animal_id', 'entry_date']); // hanya ambil kolom yang diperlukan
+{
+    $data = $request->only(['animal_id', 'entry_date', 'origin', 'keterangan', 'jumlah']);
 
-        // Upload foto jika ada
-        if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
-        }
-
-        AnimalEntry::create($data);
-        return redirect()->route('animal_entries.index')->with('success', 'Data berhasil ditambahkan');
+    // Upload foto jika ada
+    if ($request->hasFile('photo')) {
+        $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
     }
+
+    AnimalEntry::create($data);
+
+    return redirect()->route('animal_entries.index')->with('success', 'Data berhasil ditambahkan');
+}
+
 
     // Hapus data
     public function destroy(AnimalEntry $animalEntry)
@@ -60,37 +62,53 @@ class AnimalEntryController extends Controller
     }
 
     // Daftar data masuk
-    public function index()
-    {
-        $entries = AnimalEntry::with('animal')->get();
-        return view('animal_entries.index', compact('entries'));
-    }
+    public function index(Request $request)
+{
+    $search = $request->input('search');
+
+    $entries = AnimalEntry::with('animal')
+        ->when($search, function ($query, $search) {
+            $query->whereHas('animal', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            })
+            ->orWhere('origin', 'like', "%{$search}%")   // <<=== tambahan untuk cari asal
+            ->orWhere('description', 'like', "%{$search}%"); // bisa sekalian cari keterangan
+        })
+        ->paginate(10);
+
+    return view('animal_entries.index', compact('entries'));
+}
+
+
 
     // Update data
-    public function update(Request $request, AnimalEntry $animalEntry)
-    {
-        $request->validate([
-            'animal_id' => 'required|exists:animals,id',
-            'entry_date' => 'required|date',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ]);
+public function update(Request $request, AnimalEntry $animalEntry)
+{
+    $request->validate([
+        'animal_id' => 'required|exists:animals,id',
+        'entry_date' => 'required|date',
+        'origin' => 'required|string',
+        'keterangan' => 'nullable|string',
+        'jumlah' => 'required|integer|min:1',
+        'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+    ]);
 
-        $data = $request->only(['animal_id', 'entry_date']);
+    $data = $request->only(['animal_id', 'entry_date', 'origin', 'keterangan', 'jumlah']);
 
-        // Upload foto baru jika ada
-        if ($request->hasFile('photo')) {
-            if ($animalEntry->photo && Storage::disk('public')->exists($animalEntry->photo)) {
-                Storage::disk('public')->delete($animalEntry->photo);
-            }
-            $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
-        } else {
-            $data['photo'] = $animalEntry->photo;
+    // Upload foto baru jika ada
+    if ($request->hasFile('photo')) {
+        if ($animalEntry->photo && Storage::disk('public')->exists($animalEntry->photo)) {
+            Storage::disk('public')->delete($animalEntry->photo);
         }
-
-        $animalEntry->update($data);
-
-        return redirect()->route('animal_entries.index')->with('success', 'Data berhasil diperbarui.');
+        $data['photo'] = $request->file('photo')->store('animal_photos', 'public');
+    } else {
+        $data['photo'] = $animalEntry->photo;
     }
+
+    $animalEntry->update($data);
+
+    return redirect()->route('animal_entries.index')->with('success', 'Data berhasil diperbarui.');
+}
 
    // Export data hewan masuk ke PDF
 public function exportPdf()

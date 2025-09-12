@@ -2,8 +2,22 @@
 
 @section('content')
     <h1>Data Hewan Keluar</h1>
-    <a href="{{ route('animal_exits.create') }}" class="btn btn-success mb-3">Tambah Keluar</a>
-    <a href="{{ route('animal_exits.export.pdf') }}" class="btn btn-danger mb-3">Export PDF</a>
+
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <a href="{{ route('animal_exits.create') }}" class="btn btn-success">Tambah Keluar</a>
+            <a href="{{ route('animal_exits.export.pdf') }}" class="btn btn-danger">Export PDF</a>
+        </div>
+
+    
+        <!-- Form Pencarian Otomatis -->
+<form action="{{ route('animal_exits.index') }}" method="GET" id="searchForm" class="mb-3">
+    <input type="text" name="search" value="{{ request('search') }}" 
+           class="form-control" placeholder="Cari hewan / tujuan..."
+           onkeyup="document.getElementById('searchForm').submit();">
+</form>
+
+    </div>
 
     <table class="table table-bordered">
         <thead>
@@ -11,19 +25,19 @@
                 <th>Hewan</th>
                 <th>Tanggal Keluar</th>
                 <th>Tujuan</th>
-                <th>Kondisi</th>
+                <th>Keterangan</th>
                 <th>Jumlah</th>
                 <th>Dokumentasi</th>
                 <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($exits as $exit)
+            @forelse($exits as $exit)
                 <tr>
                     <td>{{ $exit->animal->name }}</td>
                     <td>{{ \Carbon\Carbon::parse($exit->exit_date)->format('d M Y') }}</td>
                     <td>{{ $exit->destination }}</td>
-                    <td>{{ $exit->condition ?? '-' }}</td>
+                    <td>{{ $exit->keterangan ?? '-' }}</td>
                     <td>{{ $exit->jumlah }}</td>
                     <td>
                         @if($exit->documentation)
@@ -32,7 +46,7 @@
                             @endphp
 
                             @if(in_array($ext, ['jpg', 'jpeg', 'png', 'gif']))
-                                <img src="{{ asset('storage/' . $exit->documentation) }}" alt="Dokumentasi" width="80">
+                                <img src="{{ asset('storage/' . $exit->documentation) }}" alt="Dokumentasi" width="100">
                             @elseif($ext === 'pdf')
                                 <a href="{{ asset('storage/documentations/' . $exit->documentation) }}" target="_blank">Lihat PDF</a>
                             @else
@@ -52,7 +66,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center">Tidak ada data</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 @endsection

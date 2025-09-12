@@ -17,7 +17,7 @@
         <th>No</th>
         <th>Nama</th>
         <th>Spesies</th>
-        <th>Jenis Kelamin</th>
+        <th>Jenis</th>
         <th>Foto</th>
         <th>Aksi</th>
     </tr>
@@ -26,7 +26,7 @@
         <td>{{ $loop->iteration }}</td>
         <td>{{ $animal->name }}</td>
         <td>{{ $animal->species }}</td>
-        <td>{{ $animal->gender }}</td>
+        <td>{{ $animal->jenis}}</td>
         <td>
             @if($animal->photo)
                 <img src="{{ asset('storage/' . $animal->photo) }}" width="80">

@@ -11,15 +11,24 @@ return new class extends Migration
      */
     public function up()
 {
+    Schema::table('animal_entries', function (Blueprint $table) {
+        $table->text('keterangan')->nullable();
+    });
+
     Schema::table('animal_exits', function (Blueprint $table) {
-        $table->renameColumn('notes', 'documentation');
+        $table->text('keterangan')->nullable();
     });
 }
 
 public function down()
 {
+    Schema::table('animal_entries', function (Blueprint $table) {
+        $table->dropColumn('keterangan');
+    });
+
     Schema::table('animal_exits', function (Blueprint $table) {
-        $table->renameColumn('documentation', 'notes');
+        $table->dropColumn('keterangan');
     });
 }
+
 };

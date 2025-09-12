@@ -63,11 +63,6 @@
     <a href="{{ route('profile.edit') }}" class="text-dark text-decoration-none d-flex align-items-center">
         <i class="fas fa-user-circle me-1"></i>
     </a>
-
-    <!-- Icon Riwayat -->
-<a href="{{ route('riwayat.index') }}" title="Riwayat" class="text-dark text-decoration-none d-flex align-items-center hover-white-icon">
-    <i class="fas fa-history fa-lg me-1"></i>
-</a>
     <!-- Logout -->
     <form method="POST" action="{{ route('logout') }}" class="d-inline">
         @csrf

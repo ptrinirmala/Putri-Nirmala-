@@ -7,57 +7,55 @@ use App\Models\Animal;
 
 class AnimalSeeder extends Seeder
 {
-    
     public function run(): void
     {
         Animal::create([
             'name' => 'Kakatua Maluku',
             'species' => 'Cacatua moluccensis',
-            'gender' => 'Jantan, Betina',
+            'jenis' => 'Burung',
             'photo' => null
         ]);
 
         Animal::create([
             'name' => 'Kuskus Mata Biru',
             'species' => 'Phalanger matabiru',
-            'gender' => 'Betina',
+            'jenis' => 'Mamalia',
             'photo' => null
         ]);
         
         Animal::create([
             'name' => 'Ikan Kodok Maluku',
             'species' => 'Histiophryne psychedelica',
-            'gender' => 'Betina',
+            'jenis' => 'Ikan',
             'photo' => null
         ]);
         
         Animal::create([
             'name' => 'Nuri Raja Ambon',
             'species' => 'Alisterus amboinensis',
-            'gender' => 'Betina',
+            'jenis' => 'Burung',
             'photo' => null
         ]);
         
         Animal::create([
             'name' => 'Soa Layar',
-            'species' => 'Hydrosaurus weberi ',
-            'gender' => 'Betina',
+            'species' => 'Hydrosaurus weberi',
+            'jenis' => 'Reptil',
             'photo' => null
         ]);
         
         Animal::create([
             'name' => 'Ular Sanca Kembang',
             'species' => 'Malayopython reticulatus',
-            'gender' => 'Betina',
+            'jenis' => 'Reptil',
             'photo' => null
         ]);
         
         Animal::create([
             'name' => 'Cekakak Biru Putih',
             'species' => 'Todiramphus macleayii',
-            'gender' => 'Betina',
+            'jenis' => 'Burung',
             'photo' => null
         ]);
-        
     }
 }

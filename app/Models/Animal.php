@@ -9,7 +9,7 @@ class Animal extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'species', 'gender', 'photo'];
+    protected $fillable = ['name', 'species', 'jenis', 'photo'];
 
     public function entries()
     {

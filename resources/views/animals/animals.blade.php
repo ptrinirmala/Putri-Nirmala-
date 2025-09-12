@@ -25,7 +25,7 @@
                 <td>{{ $index + 1 }}</td>
                 <td>{{ $animal->name }}</td>
                 <td>{{ $animal->species }}</td>
-                <td>{{ $animal->origin }}</td>
+                <td>{{ $animal->jenis }}</td>
             </tr>
             @endforeach
         </tbody>

@@ -14,8 +14,9 @@ class AnimalEntry extends Model
     'entry_date',
     'origin',
     'jumlah',
-    'condition',
+    'keterangan',
     'photo',
+    'documentation',
 ];
 
 

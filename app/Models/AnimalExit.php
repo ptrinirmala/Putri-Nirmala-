@@ -13,7 +13,7 @@ class AnimalExit extends Model
         'animal_id',
         'exit_date',
         'destination',
-        'reason',
+        'keterangan',
         'documentation',
         'jumlah',
     ];

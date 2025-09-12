@@ -18,13 +18,10 @@
             <td>{{ $exit->destination }}</td>
         </tr>
         <tr>
-            <th>Kondisi</th>
-            <td>{{ $exit->condition ?? '-' }}</td>
+            <th>Keterangan</th>
+            <td>{{ $exit->keterangan ?? '-' }}</td>
         </tr>
-        <tr>
-            <th>Alasan</th>
-            <td>{{ $exit->reason }}</td>
-        </tr>
+        
         <tr>
             <th>Jumlah Ekor</th>
             <td>{{ $exit->jumlah }}</td>

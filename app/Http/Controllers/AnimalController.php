@@ -24,7 +24,7 @@ class AnimalController extends Controller
         $data = $request->validate([
             'name' => 'required',
             'species' => 'required',
-            'gender' => 'required',
+            'jenis' => 'required',
             'photo' => 'nullable|image',
         ]);
 
@@ -47,23 +47,20 @@ class AnimalController extends Controller
         return view('animals.edit', compact('animal'));
     }
 
-    public function update(Request $request, Animal $animal)
-    {
-        $data = $request->validate([
-            'name' => 'required',
-            'species' => 'required',
-            'gender' => 'required',
-            'photo' => 'nullable|image',
-        ]);
+    public function update(Request $request, $id)
+{
+    $validated = $request->validate([
+        'name'   => 'required|string|max:255',
+        'species'=> 'required|string|max:255',
+        'jenis'  => 'required|string|max:255',
+    ]);
 
-        if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('photos', 'public');
-        }
+    $animal = Animal::findOrFail($id);
+    $animal->update($validated);
 
-        $animal->update($data);
-
-        return redirect()->route('animals.index')->with('success', 'Data hewan diperbarui.');
-    }
+    return redirect()->route('animals.index')
+                    ->with('success', 'Data hewan berhasil diperbarui.');
+}
 
     public function destroy(Animal $animal)
     {
@@ -75,7 +72,7 @@ public function history($id)
 {
     $animal = Animal::findOrFail($id);
 
-    $entries = $animal->entries()->select('entry_date as date', 'origin as location', 'condition', 'notes')
+    $entries = $animal->entries()->select('entry_date as date', 'origin as location', 'information', 'notes')
                     ->get()
                     ->map(function ($item) {
                         $item->type = 'Masuk';

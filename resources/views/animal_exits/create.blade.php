@@ -38,9 +38,9 @@
         </div>
 
         <div class="mb-3">
-            <label for="condition" class="form-label">Kondisi (Opsional)</label>
-            <input type="text" name="condition" id="condition" class="form-control" value="{{ old('condition') }}">
-            @error('condition')
+            <label for="keterangan" class="form-label">Keterangan (Opsional)</label>
+            <input type="text" name="keterangan" id="keterangan" class="form-control" value="{{ old('keterangan') }}">
+            @error('keterangan')
                 <div class="text-danger">{{ $message }}</div>
             @enderror
         </div>

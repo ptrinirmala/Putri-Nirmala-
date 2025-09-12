@@ -47,14 +47,12 @@
 
         {{-- Kondisi --}}
         <div class="mb-3">
-            <label for="condition" class="form-label">Kondisi</label>
-            <input type="text" name="condition" id="condition"
-                   class="form-control @error('condition') is-invalid @enderror"
-                   value="{{ old('condition', $entry->condition) }}">
-            @error('condition')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
+    <label for="keterangan" class="form-label">Keterangan</label>
+    <input type="text" name="keterangan" id="keterangan"
+           class="form-control"
+           value="{{ old('keterangan', $entry->keterangan ?? '') }}">
+</div>
+
 
         {{-- Jumlah Ekor --}}
         <div class="mb-3">

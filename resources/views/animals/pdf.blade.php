@@ -27,7 +27,7 @@
             <tr>
                 <th>Nama</th>
                 <th>Spesies</th>
-                <th>Jenis Kelamin</th>
+                <th>Jenis</th>
                 <th>Foto</th>
             </tr>
         </thead>
@@ -36,11 +36,11 @@
             <tr>
                 <td>{{ $animal->name }}</td>
                 <td>{{ $animal->species }}</td>
-                <td>{{ $animal->gender }}</td>
+                <td>{{ $animal->jenis }}</td>
                 <td>
                     @if ($animal->photo && file_exists(public_path('storage/' . $animal->photo)))
                         <img src="{{ public_path('storage/' . $animal->photo) }}" alt="Foto Hewan">
-                        <img src="{{ public_path('storage/' . $animal->photo) }}" width="100">
+                        
 
                     @else
                         Tidak Ada Gambar

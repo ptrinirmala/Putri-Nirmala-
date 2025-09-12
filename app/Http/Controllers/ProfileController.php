@@ -21,14 +21,13 @@ public function update(Request $request)
 
     // ✅ Validasi semua field termasuk username
     $request->validate([
-        'name' => 'required|string|max:255',
         'username' => 'required|string|max:255|unique:users,username,' . $user->id,
         'email' => 'required|email|unique:users,email,' . $user->id,
         'password' => 'nullable|confirmed|min:6',
     ]);
 
     // ✅ Update data
-    $user->name = $request->name;
+    
     $user->username = $request->username;
     $user->email = $request->email;
 
@@ -43,7 +42,9 @@ public function update(Request $request)
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
-    return redirect('/login')->with('success', 'Akun berhasil diubah. Silakan login ulang dengan data baru.');
+    return redirect('/login')
+    ->with('success', 'Akun berhasil diubah ✅ Silakan login ulang dengan username/email dan password baru.');
+
 }
 
 }

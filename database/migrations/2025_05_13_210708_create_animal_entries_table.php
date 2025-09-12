@@ -17,7 +17,8 @@ public function up(): void
         $table->foreignId('animal_id')->constrained('animals')->onDelete('cascade');
         $table->date('entry_date');
         $table->string('origin')->nullable();
-        $table->string('condition')->nullable();
+        $table->string('information')->nullable();
+        $table->string('documentation')->nullable()->after('information');
         $table->timestamps();
 
     });

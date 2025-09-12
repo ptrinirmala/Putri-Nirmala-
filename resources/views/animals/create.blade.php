@@ -22,13 +22,15 @@
         <input type="text" name="species" class="form-control">
     </div>
 
-    <div class="mb-3">
-        <label for="gender">Jenis Kelamin:</label>
-        <select name="gender" class="form-control">
-            <option value="Jantan">Jantan</option>
-            <option value="Betina">Betina</option>
-        </select>
-    </div>
+    <div class="form-group">
+    <label for="jenis">Jenis Hewan:</label>
+    <select name="jenis" id="jenis" class="form-control" required>
+        <option value="Burung">Burung</option>
+        <option value="Reptil">Reptil</option>
+        <option value="Mamalia">Mamalia</option>
+    </select>
+</div>
+
 
     <div class="mb-3">
         <label for="photo">Foto:</label>
